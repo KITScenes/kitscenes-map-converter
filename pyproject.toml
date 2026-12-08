@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kitscenes-map-converter"
+dynamic = ["version"]  # src/kitscenes_map_converter/_version.py
+description = "Info and ground-truth files of KITScenes for vectorized map construction (MapTRv2, MapQR, StreamMapNet, MapTracker, GlobalMapNet, kitscenes-map-eval)."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Richard Schwarzkopf", email = "richard.schwarzkopf@kit.edu" }]
+requires-python = ">=3.9"
+# The kitscenes API with its map extra (the KITScenes lanelet2 build with lanelet2.ml_converter, 1.2.3+kitscenes4
+# with 0.2.0; the converter refuses builds below 1.2.3+kitscenes3, --labels paper-v2.0.0 anything but kitscenes3). Used:
+# Frame.token "<scene>_<index:04d>", label recipes (LABEL_RECIPES, check_label_recipe, MapLabelSpec(recipe=)),
+# kitscenes.__version__ from the source, kitscenes.open(use_imu=), Scene.ego_motion, SDMap.elements and .relations,
+# Dataset.city_maps.
+# Install the API first, see the README.
+dependencies = [
+    "kitscenes[map]>=0.2.0,<0.3",
+    "numpy>=1.22",
+    "scipy",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+# kitscenes-map-eval for the round-trip tests (https://github.com/KITScenes/kitscenes-map-eval).
+test = ["pytest", "kitscenes-map-eval>=0.2.0,<0.3"]
+
+[project.urls]
+Homepage = "https://github.com/KITScenes/kitscenes-map-converter"
+Repository = "https://github.com/KITScenes/kitscenes-map-converter"
+Issues = "https://github.com/KITScenes/kitscenes-map-converter/issues"
+
+[project.scripts]
+kitscenes-map-converter = "kitscenes_map_converter.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "kitscenes_map_converter._version.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::kitscenes.map.MapProblemWarning"]
